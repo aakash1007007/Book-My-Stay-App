@@ -1,75 +1,92 @@
-import java.util.LinkedList;
-import java.util.Queue;
+import java.util.*;
 
+class BookingRequest {
+    String customerName;
+    String roomType;
 
-
-class Reservation {
-
-    private String guestName;
-    private String roomType;
-
-    public Reservation(String guestName, String roomType) {
-        this.guestName = guestName;
+    BookingRequest(String customerName, String roomType) {
+        this.customerName = customerName;
         this.roomType = roomType;
-    }
-
-    public String getGuestName() {
-        return guestName;
-    }
-
-    public String getRoomType() {
-        return roomType;
-    }
-
-    public void display() {
-        System.out.println("Guest: " + guestName + " | Requested Room: " + roomType);
-    }
-}
-
-class BookingRequestQueue {
-
-    private Queue<Reservation> requestQueue;
-
-    public BookingRequestQueue() {
-        requestQueue = new LinkedList<>();
-    }
-
-    public void addBookingRequest(Reservation reservation) {
-        requestQueue.add(reservation);
-        System.out.println("Booking request received from " + reservation.getGuestName());
-    }
-
-    public void displayQueue() {
-        System.out.println("\nCurrent Booking Requests (FIFO Order):");
-
-        for (Reservation r : requestQueue) {
-            r.display();
-        }
     }
 }
 
 public class BookMyStayApp {
 
+    static Queue<BookingRequest> requestQueue = new LinkedList<>();
+    static Map<String, Integer> inventory = new HashMap<>();
+    static Map<String, Set<String>> allocatedRooms = new HashMap<>();
+    static Set<String> usedRoomIds = new HashSet<>();
+
+    static int roomCounter = 1;
+
     public static void main(String[] args) {
 
-        System.out.println("=================================");
-        System.out.println("       Book My Stay App          ");
-        System.out.println("        Version 5.0              ");
-        System.out.println("=================================");
+        inventory.put("Single", 2);
+        inventory.put("Double", 2);
+        inventory.put("Suite", 1);
 
-        BookingRequestQueue queue = new BookingRequestQueue();
+        allocatedRooms.put("Single", new HashSet<>());
+        allocatedRooms.put("Double", new HashSet<>());
+        allocatedRooms.put("Suite", new HashSet<>());
 
-        Reservation r1 = new Reservation("Aakash", "Single Room");
-        Reservation r2 = new Reservation("Sampath", "Double Room");
-        Reservation r3 = new Reservation("Uday", "Suite Room");
+        requestQueue.add(new BookingRequest("Aakash", "Single"));
+        requestQueue.add(new BookingRequest("Sampath", "Double"));
+        requestQueue.add(new BookingRequest("Uday", "Single"));
+        requestQueue.add(new BookingRequest("Harshith", "Suite"));
 
-        queue.addBookingRequest(r1);
-        queue.addBookingRequest(r2);
-        queue.addBookingRequest(r3);
+        processBookings();
+    }
 
-        queue.displayQueue();
+    public static void processBookings() {
 
-        System.out.println("\nAll requests stored in arrival order.");
-        System.out.println("Room allocation will happen in the next stage.");
+        while (!requestQueue.isEmpty()) {
+
+            BookingRequest request = requestQueue.poll();
+            String type = request.roomType;
+
+            System.out.println("Processing booking for: " + request.customerName);
+
+            if (inventory.get(type) > 0) {
+
+                String roomId = generateRoomId(type);
+
+                allocatedRooms.get(type).add(roomId);
+                usedRoomIds.add(roomId);
+
+                inventory.put(type, inventory.get(type) - 1);
+
+                System.out.println("Reservation Confirmed");
+                System.out.println("Customer: " + request.customerName);
+                System.out.println("Room Type: " + type);
+                System.out.println("Room ID: " + roomId);
+
+            } else {
+                System.out.println("No rooms available for type: " + type);
+            }
+        }
+
+        printReport();
+    }
+
+    public static String generateRoomId(String roomType) {
+
+        String roomId;
+
+        do {
+            roomId = roomType.substring(0,1).toUpperCase() + roomCounter++;
+        } while (usedRoomIds.contains(roomId));
+
+        return roomId;
+    }
+
+    public static void printReport() {
+
+        System.out.println("Final Room Allocation Report");
+
+        for (String type : allocatedRooms.keySet()) {
+            System.out.println(type + " Rooms: " + allocatedRooms.get(type));
+        }
+
+        System.out.println("Remaining Inventory: " + inventory);
     }
 }
