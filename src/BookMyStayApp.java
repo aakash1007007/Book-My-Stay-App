@@ -1,4 +1,4 @@
-public class u1 {
+public class BookMyStayApp {
 
     public static void main(String[] args) {
 
