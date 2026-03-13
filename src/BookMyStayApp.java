@@ -93,7 +93,7 @@ class RoomSearchService {
     }
 }
 
-public class UseCase4RoomSearch {
+public class BookMyStayApp {
 
     public static void main(String[] args) {
 
